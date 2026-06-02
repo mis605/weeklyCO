@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Issue Tracking Mockup</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    header {
+      background: #0f172a;
+      color: white;
+      padding: 18px 24px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .card p {
+      margin: 10px 0 0;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    input, select, textarea, button {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      border: none;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #e2e8f0;
+    }
+
+    tr:hover {
+      background: #f8fafc;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .Open { background: #dbeafe; color: #1d4ed8; }
+    .OnProgress { background: #fef3c7; color: #b45309; }
+    .Overdue { background: #fee2e2; color: #b91c1c; }
+    .Done { background: #dcfce7; color: #15803d; }
+    .Escalated { background: #ede9fe; color: #6d28d9; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    .detail-panel {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .notes {
+      background: #0f172a;
+      color: white;
+      padding: 14px;
+      border-radius: 8px;
+      min-height: 160px;
+      white-space: pre-wrap;
+    }
+
+    @media(max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    Monitoring Kendala Karyawan - Microsoft Lists Mockup
+  </header>
+
+  <div class="container">
+
+    <div class="summary">
+      <div class="card">
+        <h3>Total Open</h3>
+        <p id="openCount">0</p>
+      </div>
+
+      <div class="card">
+        <h3>Overdue</h3>
+        <p id="overdueCount">0</p>
+      </div>
+
+      <div class="card">
+        <h3>Escalated</h3>
+        <p id="escalatedCount">0</p>
+      </div>
+
+      <div class="card">
+        <h3>Done</h3>
+        <p id="doneCount">0</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="Cari nama / NIK / kendala" />
+
+      <select id="statusFilter">
+        <option value="">All Status</option>
+        <option>Open</option>
+        <option>On Progress</option>
+        <option>Overdue</option>
+        <option>Escalated</option>
+        <option>Done</option>
+      </select>
+
+      <button onclick="addDummyTicket()">+ Tambah Ticket</button>
+    </div>
+
+    <div class="layout">
+
+      <div>
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>NIK</th>
+              <th>Nama</th>
+              <th>Kendala</th>
+              <th>PIC</th>
+              <th>Due Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ticketTable"></tbody>
+        </table>
+      </div>
+
+      <div class="detail-panel">
+        <h2>Detail Ticket</h2>
+
+        <div class="field">
+          <label>Ticket ID</label>
+          <input id="ticketId" readonly />
+        </div>
+
+        <div class="field">
+          <label>Nama Karyawan</label>
+          <input id="nama" />
+        </div>
+
+        <div class="field">
+          <label>Jenis Kendala</label>
+          <input id="kendala" />
+        </div>
+
+        <div class="field">
+          <label>PIC</label>
+          <input id="pic" />
+        </div>
+
+        <div class="field">
+          <label>Status</label>
+          <select id="status">
+            <option>Open</option>
+            <option>On Progress</option>
+            <option>Overdue</option>
+            <option>Escalated</option>
+            <option>Done</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Root Cause</label>
+          <textarea id="rootCause" rows="3"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Solusi</label>
+          <textarea id="solusi" rows="3"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Progress Notes</label>
+          <div class="notes" id="notes"></div>
+        </div>
+
+        <div class="field">
+          <textarea id="newNote" rows="3" placeholder="Tambah progress update..."></textarea>
+        </div>
+
+        <button onclick="saveTicket()">Simpan Update</button>
+        <button onclick="appendNote()">Tambah Progress Note</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let selectedTicket = null;
+
+    let tickets = [
+      {
+        id: 'TCK-001',
+        nik: 'EMP001',
+        nama: 'Budi',
+        kendala: 'TTD ePKWT Belum Lengkap',
+        pic: 'Koordinator A',
+        dueDate: '2026-05-22',
+        status: 'On Progress',
+        rootCause: 'Employee belum tanda tangan seluruh halaman.',
+        solusi: 'Follow up onsite.',
+        notes: '[19 Mei - Koordinator A]\nEmployee belum hadir ke site.\n\n[20 Mei]\nFollow up supervisor area.'
+      },
+      {
+        id: 'TCK-002',
+        nik: 'EMP002',
+        nama: 'Sinta',
+        kendala: 'Rekening Tidak Sesuai',
+        pic: 'Koordinator B',
+        dueDate: '2026-05-20',
+        status: 'Overdue',
+        rootCause: 'Nama rekening berbeda dengan payroll.',
+        solusi: 'Employee diminta update rekening.',
+        notes: '[18 Mei]\nWaiting rekening baru dari employee.'
+      },
+      {
+        id: 'TCK-003',
+        nik: 'EMP003',
+        nama: 'Rizky',
+        kendala: 'Masa Kerja Hampir 5 Tahun',
+        pic: 'Koordinator A',
+        dueDate: '2026-05-25',
+        status: 'Escalated',
+        rootCause: 'Belum ada keputusan perpanjangan.',
+        solusi: 'Escalate ke HR Manager.',
+        notes: '[19 Mei]\nWaiting approval HR Manager.'
+      }
+    ];
+
+    function renderTable() {
+      const table = document.getElementById('ticketTable');
+      const search = document.getElementById('search').value.toLowerCase();
+      const statusFilter = document.getElementById('statusFilter').value;
+
+      table.innerHTML = '';
+
+      let open = 0;
+      let overdue = 0;
+      let escalated = 0;
+      let done = 0;
+
+      tickets.forEach(ticket => {
+        if (
+          search &&
+          !(`${ticket.nama} ${ticket.nik} ${ticket.kendala}`.toLowerCase().includes(search))
+        ) return;
+
+        if (statusFilter && ticket.status !== statusFilter) return;
+
+        if (ticket.status !== 'Done') open++;
+        if (ticket.status === 'Overdue') overdue++;
+        if (ticket.status === 'Escalated') escalated++;
+        if (ticket.status === 'Done') done++;
+
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+          <td>${ticket.id}</td>
+          <td>${ticket.nik}</td>
+          <td>${ticket.nama}</td>
+          <td>${ticket.kendala}</td>
+          <td>${ticket.pic}</td>
+          <td>${ticket.dueDate}</td>
+          <td>
+            <span class="badge ${ticket.status.replace(' ', '')}">
+              ${ticket.status}
+            </span>
+          </td>
+        `;
+
+        tr.onclick = () => selectTicket(ticket.id);
+
+        table.appendChild(tr);
+      });
+
+      document.getElementById('openCount').innerText = open;
+      document.getElementById('overdueCount').innerText = overdue;
+      document.getElementById('escalatedCount').innerText = escalated;
+      document.getElementById('doneCount').innerText = done;
+    }
+
+    function selectTicket(id) {
+      selectedTicket = tickets.find(t => t.id === id);
+
+      document.getElementById('ticketId').value = selectedTicket.id;
+      document.getElementById('nama').value = selectedTicket.nama;
+      document.getElementById('kendala').value = selectedTicket.kendala;
+      document.getElementById('pic').value = selectedTicket.pic;
+      document.getElementById('status').value = selectedTicket.status;
+      document.getElementById('rootCause').value = selectedTicket.rootCause;
+      document.getElementById('solusi').value = selectedTicket.solusi;
+      document.getElementById('notes').innerText = selectedTicket.notes;
+    }
+
+    function saveTicket() {
+      if (!selectedTicket) return;
+
+      selectedTicket.nama = document.getElementById('nama').value;
+      selectedTicket.kendala = document.getElementById('kendala').value;
+      selectedTicket.pic = document.getElementById('pic').value;
+      selectedTicket.status = document.getElementById('status').value;
+      selectedTicket.rootCause = document.getElementById('rootCause').value;
+      selectedTicket.solusi = document.getElementById('solusi').value;
+
+      renderTable();
+
+      alert('Ticket berhasil diupdate');
+    }
+
+    function appendNote() {
+      if (!selectedTicket) return;
+
+      const note = document.getElementById('newNote').value;
+
+      if (!note.trim()) return;
+
+      const date = new Date().toLocaleDateString('id-ID');
+
+      selectedTicket.notes += `\n\n[${date}]\n${note}`;
+
+      document.getElementById('notes').innerText = selectedTicket.notes;
+      document.getElementById('newNote').value = '';
+    }
+
+    function addDummyTicket() {
+      const num = tickets.length + 1;
+
+      tickets.push({
+        id: `TCK-00${num}`,
+        nik: `EMP00${num}`,
+        nama: 'Karyawan Baru',
+        kendala: 'Issue Baru',
+        pic: 'Koordinator',
+        dueDate: '2026-05-30',
+        status: 'Open',
+        rootCause: '',
+        solusi: '',
+        notes: ''
+      });
+
+      renderTable();
+    }
+
+    document.getElementById('search').addEventListener('input', renderTable);
+    document.getElementById('statusFilter').addEventListener('change', renderTable);
+
+    renderTable();
+    selectTicket('TCK-001');
+  </script>
+</body>
+</html>

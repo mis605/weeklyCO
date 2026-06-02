@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Issue Tracking System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+      background: #f4f6f9;
+      color: #222;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 24px;
+    }
+
+    h1, h2, h3 {
+      color: #0f172a;
+    }
+
+    h1 {
+      border-bottom: 3px solid #2563eb;
+      padding-bottom: 10px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    table th,
+    table td {
+      border: 1px solid #d1d5db;
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table th {
+      background: #e5e7eb;
+    }
+
+    pre {
+      background: #111827;
+      color: #f9fafb;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+
+    ul li {
+      margin-bottom: 6px;
+    }
+
+    .good {
+      color: #15803d;
+      font-weight: bold;
+    }
+
+    .bad {
+      color: #b91c1c;
+      font-weight: bold;
+    }
+
+    .note {
+      background: #fef3c7;
+      padding: 12px;
+      border-left: 5px solid #f59e0b;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+
+    .flow {
+      background: #eff6ff;
+      border-left: 5px solid #2563eb;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <h1>Employee Issue Tracking System</h1>
+
+    <div class="card">
+      <h2>1. Tujuan Sistem</h2>
+      <p>Mengubah meeting operasional mingguan menjadi sistem tracking issue yang lebih jelas, cepat, dan terstruktur.</p>
+
+      <h3>Meeting Fokus ke:</h3>
+      <ul>
+        <li>Overdue issue</li>
+        <li>Blocker</li>
+        <li>Escalation</li>
+        <li>Decision making</li>
+      </ul>
+
+      <p class="bad">Bukan baca status satu-satu lagi.</p>
+    </div>
+
+    <div class="card">
+      <h2>2. Arsitektur Sistem</h2>
+
+      <pre>
+Users
+  ↓
+Microsoft Lists UI
+  ↓
+SharePoint List
+  ↓
+Graph API
+  ↓
+Automation / Dashboard / Bot
+      </pre>
+    </div>
+
+    <div class="card">
+      <h2>3. Konsep Ticketing</h2>
+
+      <p class="good">1 issue aktif = 1 ticket = 1 row</p>
+
+      <h3>Contoh Benar</h3>
+
+      <table>
+        <tr>
+          <th>NIK</th>
+          <th>Kendala</th>
+          <th>Status</th>
+          <th>Last Update</th>
+        </tr>
+        <tr>
+          <td>001</td>
+          <td>Rekening Tidak Sesuai</td>
+          <td>On Progress</td>
+          <td>19 Mei</td>
+        </tr>
+      </table>
+
+      <div class="note">
+        Ticket yang sama cukup diupdate tiap minggu. Tidak perlu bikin row baru.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Kapan Buat Row Baru?</h2>
+
+      <h3>Buat row baru jika:</h3>
+      <ul>
+        <li>Kendala berbeda</li>
+        <li>Issue lama selesai lalu muncul lagi</li>
+      </ul>
+
+      <h3>Jangan buat row baru jika:</h3>
+      <ul>
+        <li>Hanya update progress mingguan</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>5. Struktur SharePoint</h2>
+
+      <pre>
+MIS
+├── Microsoft List
+│   └── Monitoring Kendala Karyawan
+│
+├── Document Library
+│   └── Dokumen PKWT
+│
+└── Teams Channel
+    └── Monitoring Operasional
+      </pre>
+    </div>
+
+    <div class="card">
+      <h2>6. Cara Membuat SharePoint Site</h2>
+
+      <ol>
+        <li>Buka SharePoint tenant</li>
+        <li>Create Site</li>
+        <li>Pilih Team Site</li>
+        <li>Nama site: MIS</li>
+        <li>Privacy: Private</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>7. Permission / Share</h2>
+
+      <table>
+        <tr>
+          <th>Role</th>
+          <th>Permission</th>
+        </tr>
+        <tr>
+          <td>Manager</td>
+          <td>Owner / Edit</td>
+        </tr>
+        <tr>
+          <td>Koordinator</td>
+          <td>Edit</td>
+        </tr>
+        <tr>
+          <td>Staff</td>
+          <td>Read / Limited</td>
+        </tr>
+      </table>
+
+      <h3>Cara Share</h3>
+
+      <pre>
+Settings
+→ Site Permissions
+→ Add Users
+      </pre>
+    </div>
+
+    <div class="card">
+      <h2>8. Membuat Microsoft List</h2>
+
+      <ol>
+        <li>Masuk ke SharePoint Site MIS</li>
+        <li>New → List</li>
+        <li>Blank List</li>
+        <li>Nama: Monitoring Kendala Karyawan</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>9. Struktur Kolom</h2>
+
+      <table>
+        <tr>
+          <th>Kolom</th>
+          <th>Type</th>
+          <th>Fungsi</th>
+        </tr>
+        <tr>
+          <td>Ticket ID</td>
+          <td>Auto Number</td>
+          <td>ID issue</td>
+        </tr>
+        <tr>
+          <td>Source Data</td>
+          <td>Choice</td>
+          <td>Payroll/ePKWT/dll</td>
+        </tr>
+        <tr>
+          <td>Employee ID</td>
+          <td>Text</td>
+          <td>NIK</td>
+        </tr>
+        <tr>
+          <td>Nama Karyawan</td>
+          <td>Text</td>
+          <td>Nama</td>
+        </tr>
+        <tr>
+          <td>Jenis Kendala</td>
+          <td>Choice</td>
+          <td>Jenis issue</td>
+        </tr>
+        <tr>
+          <td>Detail Kendala</td>
+          <td>Multi line</td>
+          <td>Detail masalah</td>
+        </tr>
+        <tr>
+          <td>Root Cause</td>
+          <td>Multi line</td>
+          <td>Penyebab</td>
+        </tr>
+        <tr>
+          <td>Solusi</td>
+          <td>Multi line</td>
+          <td>Action plan</td>
+        </tr>
+        <tr>
+          <td>PIC</td>
+          <td>Person</td>
+          <td>Koordinator</td>
+        </tr>
+        <tr>
+          <td>Due Date</td>
+          <td>Date</td>
+          <td>Target selesai</td>
+        </tr>
+        <tr>
+          <td>Status</td>
+          <td>Choice</td>
+          <td>Status issue</td>
+        </tr>
+        <tr>
+          <td>Progress Notes</td>
+          <td>Multi line</td>
+          <td>History progress</td>
+        </tr>
+        <tr>
+          <td>Manager Feedback</td>
+          <td>Multi line</td>
+          <td>Feedback manager</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>10. Status Workflow</h2>
+
+      <table>
+        <tr>
+          <th>Status</th>
+        </tr>
+        <tr><td>Open</td></tr>
+        <tr><td>On Progress</td></tr>
+        <tr><td>Waiting Employee</td></tr>
+        <tr><td>Waiting Vendor</td></tr>
+        <tr><td>Escalated</td></tr>
+        <tr><td>Done</td></tr>
+        <tr><td>Overdue</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>11. View yang Wajib Dibuat</h2>
+
+      <h3>Open Issues</h3>
+      <pre>Status != Done</pre>
+
+      <h3>Overdue</h3>
+      <pre>
+Due Date < Today
+AND Status != Done
+      </pre>
+
+      <h3>Per Koordinator</h3>
+      <pre>Group by PIC</pre>
+
+      <h3>Escalated</h3>
+      <pre>Status = Escalated</pre>
+    </div>
+
+    <div class="card">
+      <h2>12. Progress Notes</h2>
+
+      <p>Progress Notes diisi manual oleh koordinator.</p>
+
+      <h3>Contoh yang benar:</h3>
+
+      <pre>
+[19 Mei]
+Follow up employee via WA.
+Employee janji kirim rekening besok.
+
+[21 Mei]
+Dokumen diterima.
+Waiting approval vendor.
+      </pre>
+
+      <div class="note">
+        Jangan overwrite notes lama. Tambahkan update baru di bawah atau atas.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>13. History Perubahan</h2>
+
+      <p>Gunakan Version History bawaan SharePoint.</p>
+
+      <h3>SharePoint otomatis menyimpan:</h3>
+      <ul>
+        <li>Siapa yang update</li>
+        <li>Kapan update</li>
+        <li>Field apa yang berubah</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>14. Source Data Mingguan</h2>
+
+      <p>Source data bisa berasal dari:</p>
+
+      <ul>
+        <li>Payroll export</li>
+        <li>HRIS export</li>
+        <li>Vendor export</li>
+        <li>Excel mingguan</li>
+      </ul>
+
+      <div class="bad">
+        Jangan overwrite tracking list tiap minggu.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>15. Konsep Sync</h2>
+
+      <div class="flow">
+        Source Data → Sync Script → Graph API → Microsoft List
+      </div>
+
+      <h3>Logic Sync</h3>
+
+      <ul>
+        <li>Cari existing issue berdasarkan Employee ID + Jenis Kendala</li>
+        <li>Jika belum ada → Create item</li>
+        <li>Jika sudah ada → Update existing item</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>16. Jangan Overwrite Semua Field</h2>
+
+      <table>
+        <tr>
+          <th>Field</th>
+          <th>Source</th>
+        </tr>
+        <tr>
+          <td>Nama</td>
+          <td>Automation</td>
+        </tr>
+        <tr>
+          <td>NIK</td>
+          <td>Automation</td>
+        </tr>
+        <tr>
+          <td>Jenis Kendala</td>
+          <td>Automation</td>
+        </tr>
+        <tr>
+          <td>PIC</td>
+          <td>Manual</td>
+        </tr>
+        <tr>
+          <td>Solusi</td>
+          <td>Manual</td>
+        </tr>
+        <tr>
+          <td>Progress Notes</td>
+          <td>Manual</td>
+        </tr>
+        <tr>
+          <td>Manager Feedback</td>
+          <td>Manual</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>17. Integrasi Teams</h2>
+
+      <ol>
+        <li>Masuk Teams Channel</li>
+        <li>Tambah tab baru</li>
+        <li>Pilih Lists</li>
+        <li>Pilih Monitoring Kendala Karyawan</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>18. Workflow Operasional</h2>
+
+      <table>
+        <tr>
+          <th>Role</th>
+          <th>Tugas</th>
+        </tr>
+        <tr>
+          <td>Staff</td>
+          <td>Input issue awal</td>
+        </tr>
+        <tr>
+          <td>Koordinator</td>
+          <td>Update progress, solusi, due date, status</td>
+        </tr>
+        <tr>
+          <td>Manager</td>
+          <td>Review overdue, blocker, escalation</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>19. Meeting Workflow Baru</h2>
+
+      <h3>Sebelum</h3>
+      <ul>
+        <li>Meeting panjang</li>
+        <li>Baca status satu-satu</li>
+        <li>Update manual</li>
+      </ul>
+
+      <h3>Sesudah</h3>
+      <ul>
+        <li>Fokus overdue</li>
+        <li>Fokus blocker</li>
+        <li>Fokus escalation</li>
+        <li>Fokus decision</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>20. Future Enhancement</h2>
+
+      <ul>
+        <li>Graph API automation</li>
+        <li>Teams notification</li>
+        <li>Dashboard</li>
+        <li>Power BI</li>
+        <li>Escalation bot</li>
+        <li>Custom webapp</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>21. Prinsip Akhir</h2>
+
+      <ul>
+        <li>Single source of truth</li>
+        <li>Issue ownership jelas</li>
+        <li>Meeting minimal</li>
+        <li>Progress transparan</li>
+        <li>Tracking issue lebih matang</li>
+      </ul>
+
+      <p class="good">Tujuan sistem bukan memindahkan Excel ke web, tapi memperbaiki workflow operasional.</p>
+    </div>
+
+  </div>
+</body>
+</html>
